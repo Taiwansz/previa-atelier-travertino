@@ -1,399 +1,180 @@
-/* ==========================================================================
-   Direcao A — Atelier Travertino & Luz (js/main.js)
-   - Polaridade dinamica do header via elementsFromPoint()
-   - Maquina de estados discreta do Metodo Renove-se (click + ScrollTrigger desktop)
-   - Holo Active-Dot Split (desktop) + Acordeao progressivo (mobile) para 7 procedimentos
-   - Barra sticky mobile exibida SOMENTE apos o CTA do Hero sair da viewport
-   - Lenis somente em desktop com ponteiro fino e sem prefers-reduced-motion
-   - Fallback nativo 100% operacional caso CDN GSAP/Lenis esteja bloqueada
-   ========================================================================== */
+'use strict';
 
-(function () {
-  'use strict';
+(() => {
+  const find = selector => document.querySelector(selector);
+  const list = selector => [...document.querySelectorAll(selector)];
+  const root = document.documentElement;
+  const header = find('.site-header');
+  const pill = find('.site-header__pill');
+  const menu = find('#menu-toggle');
+  const drawer = find('#mobile-drawer');
+  const sticky = find('#mobile-sticky-cta');
+  const contact = list('main a[href^="https://wa.me/"],footer a[href^="https://wa.me/"]')
+    .filter(link => /WhatsApp/i.test(link.textContent));
+  const mobile = matchMedia('(max-width:960px)');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+  const hero = find('#inicio');
+  const method = find('#metodo');
+  const footer = find('footer');
+  const review = find('#toggle-revisao');
 
-  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  var desktopMq = window.matchMedia('(min-width: 961px)');
-
-  /* ------------------------------------------------------------------------
-     1. Barra de Previa Conceitual + Toggle de ?revisao (11 slots)
-     ------------------------------------------------------------------------ */
-  function initPreviewBar() {
-    var bar = document.getElementById('preview-bar');
-    var dismissBtn = document.getElementById('dismiss-preview');
-    var revisaoBtn = document.getElementById('toggle-revisao');
-
-    if (revisaoBtn) {
-      var syncRevisao = function () {
-        var active = document.documentElement.classList.contains('is-revisao');
-        revisaoBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        revisaoBtn.textContent = active ? 'Ocultar slots' : 'Ver slots (11)';
-      };
-      syncRevisao();
-      revisaoBtn.addEventListener('click', function () {
-        document.documentElement.classList.toggle('is-revisao');
-        syncRevisao();
-      });
-    }
-
-    if (bar && dismissBtn) {
-      dismissBtn.addEventListener('click', function () {
-        bar.classList.add('is-hidden');
-        document.documentElement.style.setProperty('--preview-h', '0px');
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     2. Menu Mobile (Drawer)
-     ------------------------------------------------------------------------ */
-  function initMobileMenu() {
-    var toggle = document.getElementById('menu-toggle');
-    var drawer = document.getElementById('mobile-drawer');
-    if (!toggle || !drawer) return;
-
-    function setOpen(open) {
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-      drawer.hidden = !open;
-    }
-
-    toggle.addEventListener('click', function () {
-      var isOpen = toggle.getAttribute('aria-expanded') === 'true';
-      setOpen(!isOpen);
-    });
-
-    drawer.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        setOpen(false);
-      });
-    });
-
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-        setOpen(false);
-        toggle.focus();
-      }
+  if (root.classList.contains('review')) {
+    review.addEventListener('click', () => {
+      const on = root.classList.toggle('is-revisao');
+      review.setAttribute('aria-pressed', String(on));
+      review.textContent = on ? 'Ocultar slots' : 'Ver slots (11)';
     });
   }
 
-  /* ------------------------------------------------------------------------
-     3. Polaridade Dinamica do Header via elementsFromPoint()
-     ------------------------------------------------------------------------ */
-  function initHeaderPolarity() {
-    var header = document.querySelector('[data-hdr]');
-    if (!header) return;
-
-    var rafId = 0;
-
-    function updatePolarity() {
-      rafId = 0;
-      var pill = header.querySelector('.site-header__pill');
-      var rect = pill ? pill.getBoundingClientRect() : header.getBoundingClientRect();
-      var sampleX = Math.max(10, Math.round(window.innerWidth * 0.5));
-      var sampleY = Math.max(10, Math.round(rect.top + rect.height * 0.5));
-
-      var stack = document.elementsFromPoint ? document.elementsFromPoint(sampleX, sampleY) : [];
-      var polarity = 'light';
-
-      for (var i = 0; i < stack.length; i++) {
-        var el = stack[i];
-        if (header.contains(el)) continue;
-        var themed = el.closest ? el.closest('[data-theme]') : null;
-        if (themed) {
-          polarity = themed.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-          break;
-        }
-      }
-
-      if (header.getAttribute('data-polarity') !== polarity) {
-        header.setAttribute('data-polarity', polarity);
-      }
-    }
-
-    function schedule() {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updatePolarity);
-      }
-    }
-
-    updatePolarity();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+  function setMenu(open) {
+    drawer.hidden = !open;
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    update();
   }
-
-  /* ------------------------------------------------------------------------
-     4. Metodo Renove-se (3 Etapas Discretas)
-     ------------------------------------------------------------------------ */
-  function initMethodSteps() {
-    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-method-step]'));
-    var labelEl = document.getElementById('method-stage-label');
-    if (!buttons.length) return null;
-
-    var current = 0;
-
-    function setActive(index) {
-      var safe = Math.max(0, Math.min(buttons.length - 1, index));
-      current = safe;
-      buttons.forEach(function (btn, idx) {
-        var active = idx === safe;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        if (active && labelEl) {
-          labelEl.textContent = btn.getAttribute('data-step-label') || '';
-        }
-      });
-    }
-
-    buttons.forEach(function (btn, idx) {
-      btn.addEventListener('click', function () {
-        setActive(idx);
-      });
-    });
-
-    setActive(0);
-    return { setActive: setActive, getCurrent: function () { return current; } };
-  }
-
-  /* ------------------------------------------------------------------------
-     5. Os 7 Procedimentos (Holo Active-Dot Desktop + Acordeao Mobile)
-     ------------------------------------------------------------------------ */
-  function initProcedures() {
-    var items = Array.prototype.slice.call(document.querySelectorAll('.proc-item'));
-    var layers = Array.prototype.slice.call(document.querySelectorAll('.proc-stage__layer'));
-    var stageLabel = document.getElementById('proc-stage-label');
-    var stageFrame = document.getElementById('proc-stage-frame');
-    if (!items.length) return;
-
-    function activate(index) {
-      items.forEach(function (item, idx) {
-        var isTarget = idx === index;
-        var trigger = item.querySelector('.proc-trigger');
-        var panel = item.querySelector('.proc-panel');
-        item.classList.toggle('is-active', isTarget);
-        if (trigger) trigger.setAttribute('aria-expanded', isTarget ? 'true' : 'false');
-        if (panel) panel.hidden = !isTarget;
-      });
-
-      layers.forEach(function (layer, idx) {
-        var isTarget = idx === index;
-        layer.classList.toggle('is-active', isTarget);
-        if (isTarget) {
-          if (stageLabel) {
-            stageLabel.textContent = layer.getAttribute('data-label') || '';
-          }
-          if (stageFrame) {
-            var slotName = layer.getAttribute('data-slot-name') || '';
-            if (slotName) {
-              stageFrame.setAttribute('data-slot', slotName);
-            }
-          }
-        }
-      });
-    }
-
-    items.forEach(function (item, idx) {
-      var trigger = item.querySelector('.proc-trigger');
-      if (!trigger) return;
-
-      trigger.addEventListener('click', function () {
-        activate(idx);
-      });
-
-      // Desktop hover-to-preview fluido sem hijacking em touch
-      trigger.addEventListener('mouseenter', function () {
-        if (desktopMq.matches && !isCoarsePointer) {
-          activate(idx);
-        }
-      });
-    });
-
-    activate(0);
-  }
-
-  /* ------------------------------------------------------------------------
-     6. Barra Sticky Mobile — visivel SOMENTE apos sair do Hero CTA
-     ------------------------------------------------------------------------ */
-  function initMobileStickyBar() {
-    var sticky = document.getElementById('mobile-sticky-cta');
-    var heroSentinel = document.getElementById('hero-cta-sentinel');
-    if (!sticky || !heroSentinel) return;
-
-    var stickyLink = sticky.querySelector('a');
-
-    function setVisible(visible) {
-      sticky.classList.toggle('is-visible', visible);
-      sticky.setAttribute('aria-hidden', visible ? 'false' : 'true');
-      if (stickyLink) {
-        stickyLink.setAttribute('tabindex', visible ? '0' : '-1');
-      }
-    }
-
-    setVisible(false);
-
-    if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            var passedHero = !entry.isIntersecting && entry.boundingClientRect.bottom < 80;
-            setVisible(passedHero);
-          });
-        },
-        { threshold: 0.05 }
-      );
-      observer.observe(heroSentinel);
-    } else {
-      window.addEventListener(
-        'scroll',
-        function () {
-          setVisible(window.scrollY > window.innerHeight * 0.72);
-        },
-        { passive: true }
-      );
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     7. Micro-feedback tatil imediato (pointerdown)
-     ------------------------------------------------------------------------ */
-  function initTactileFeedback() {
-    document.addEventListener(
-      'pointerdown',
-      function (ev) {
-        var target = ev.target && ev.target.closest ? ev.target.closest('.cta-btn, .outline-btn') : null;
-        if (!target) return;
-        target.classList.add('is-pressed');
-        window.setTimeout(function () {
-          target.classList.remove('is-pressed');
-        }, 160);
-      },
-      { passive: true }
-    );
-  }
-
-  /* ------------------------------------------------------------------------
-     8. Motion & Scrollytelling (GSAP/Lenis + Fallback nativo zero-erro)
-     ------------------------------------------------------------------------ */
-  function initMotion(methodApi) {
-    var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-
-    if (prefersReduced) {
-      revealEls.forEach(function (el) {
-        el.classList.add('is-in');
-      });
-      return;
-    }
-
-    // Fallback nativo garantido por IntersectionObserver
-    if ('IntersectionObserver' in window) {
-      var revealObserver = new IntersectionObserver(
-        function (entries, obs) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-in');
-              obs.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
-      );
-      revealEls.forEach(function (el) {
-        revealObserver.observe(el);
-      });
-    } else {
-      revealEls.forEach(function (el) {
-        el.classList.add('is-in');
-      });
-    }
-
-    // Lenis exclusivamente em desktop com ponteiro fino (nunca trava scroll touch no iOS)
-    var lenis = null;
-    if (typeof window.Lenis === 'function' && desktopMq.matches && !isCoarsePointer) {
-      try {
-        lenis = new window.Lenis({
-          duration: 1.05,
-          easing: function (t) {
-            return Math.min(1, 1.001 - Math.pow(2, -10 * t));
-          },
-          smoothWheel: true,
-          smoothTouch: false
-        });
-      } catch (_err) {
-        lenis = null;
-      }
-    }
-
-    // GSAP + ScrollTrigger (se CDN carregou no browser)
-    if (window.gsap && window.ScrollTrigger) {
-      var gsap = window.gsap;
-      var ScrollTrigger = window.ScrollTrigger;
-      gsap.registerPlugin(ScrollTrigger);
-
-      if (lenis) {
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add(function (time) {
-          lenis.raf(time * 1000);
-        });
-        gsap.ticker.lagSmoothing(0);
-      }
-
-      // Entrada sutil do Hero-Poster
-      gsap.from('.hero__brand-word, .hero__italic-word, .hero__subtitle, .hero__pillars, .hero__actions', {
-        y: 22,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity'
-      });
-
-      // Parallax leve da camada travertino no desktop
-      if (desktopMq.matches && !isCoarsePointer) {
-        gsap.to('.hero__texture', {
-          yPercent: 10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#inicio',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true
-          }
-        });
-
-        // Sincronizacao suave de leitura das 3 etapas do Metodo Renove-se sem sobrescrever clique manual
-        if (methodApi) {
-          var lastScrollIdx = 0;
-          ScrollTrigger.create({
-            trigger: '#metodo',
-            start: 'top 42%',
-            end: 'bottom 58%',
-            onUpdate: function (self) {
-              var idx = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
-              if (idx !== lastScrollIdx) {
-                lastScrollIdx = idx;
-                methodApi.setActive(idx);
-              }
-            }
-          });
-        }
-      }
-    } else if (lenis) {
-      var raf = function (time) {
-        lenis.raf(time);
-        window.requestAnimationFrame(raf);
-      };
-      window.requestAnimationFrame(raf);
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    initPreviewBar();
-    initMobileMenu();
-    initHeaderPolarity();
-    var methodApi = initMethodSteps();
-    initProcedures();
-    initMobileStickyBar();
-    initTactileFeedback();
-    initMotion(methodApi);
+  menu.addEventListener('click', () => setMenu(drawer.hidden));
+  document.addEventListener('click', event => {
+    if (!drawer.hidden && (!header.contains(event.target) || event.target.closest('a'))) setMenu(false);
   });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !drawer.hidden) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+  mobile.addEventListener('change', () => setMenu(false));
+
+  const steps = list('[data-method-step]');
+  const photos = list('.method-media picture');
+  const description = document.createElement('p');
+  description.className = 'method-caption';
+  description.setAttribute('aria-live', 'polite');
+  find('.method-grid').append(description);
+  let selected = -1;
+  let byHand = false;
+  function stage(index) {
+    if (selected === index) return;
+    selected = index;
+    steps.forEach((button, i) => {
+      button.classList.toggle('is-active', i === index);
+      button.setAttribute('aria-pressed', String(i === index));
+      photos[i].classList.toggle('is-active', i === index);
+      photos[i].setAttribute('aria-hidden', String(i !== index));
+    });
+    find('.method-media figure').dataset.slot = photos[index].dataset.slotName;
+    find('#method-stage-label').textContent = steps[index].dataset.stepLabel;
+    description.textContent = steps[index].querySelector('.step-btn__desc').textContent.trim();
+  }
+  steps.forEach((button, i) => button.addEventListener('click', () => {
+    byHand = true;
+    stage(i);
+    update();
+  }));
+  stage(0);
+
+  const rows = list('.proc-item');
+  const previews = list('.proc-stage__layer');
+  const titles = list('.proc-trigger');
+  let expanded = mobile.matches ? -1 : 0;
+  function preview(index) {
+    previews.forEach((picture, i) => {
+      picture.classList.toggle('is-active', i === index);
+      picture.setAttribute('aria-hidden', String(i !== index));
+    });
+    find('#proc-stage-frame').dataset.slot = previews[index].dataset.slotName;
+    find('#proc-stage-label').textContent = previews[index].dataset.label;
+  }
+  function accordion(index) {
+    expanded = index;
+    rows.forEach((row, i) => {
+      row.classList.toggle('is-active', i === index);
+      titles[i].setAttribute('aria-expanded', String(i === index));
+      row.querySelector('.proc-panel').hidden = i !== index;
+    });
+    preview(Math.max(0, index));
+  }
+  titles.forEach((button, i) => {
+    button.addEventListener('click', () => {
+      const top = button.getBoundingClientRect().top;
+      accordion(i === expanded ? -1 : i);
+      // Compensa somente o painel que fechou acima do título tocado.
+      const shift = button.getBoundingClientRect().top - top;
+      if (Math.abs(shift) >= 0.5) scrollBy({top: shift, behavior: 'instant'});
+      update();
+    });
+    button.addEventListener('pointerenter', e => {
+      if (!mobile.matches && e.pointerType === 'mouse') preview(i);
+    });
+  });
+  find('#proc-list').addEventListener('pointerleave', () => preview(Math.max(0, expanded)));
+  accordion(expanded);
+
+  function updateContact(top) {
+    const show = !mobile.matches || !drawer.hidden || !contact.some(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth &&
+        rect.top >= top + 2 && rect.bottom <= innerHeight - 12;
+    });
+    if (sticky.getAttribute('aria-hidden') === String(!show)) return;
+    sticky.classList.toggle('is-visible', show);
+    sticky.setAttribute('aria-hidden', String(!show));
+    sticky.tabIndex = show ? 0 : -1;
+  }
+
+  let queued = false;
+  const clamp = value => Math.min(1, Math.max(0, value));
+  function update() {
+    queued = false;
+    const rect = method.getBoundingClientRect();
+    const edge = pill.getBoundingClientRect().bottom;
+    const dark = (rect.top <= edge + 16 && rect.bottom > edge + 16) || footer.getBoundingClientRect().top <= edge;
+    const tone = dark ? 'dark' : 'light';
+    if (header.dataset.polarity !== tone) header.dataset.polarity = tone;
+    updateContact(edge);
+    if (rect.bottom < 0 || rect.top >= innerHeight) byHand = false;
+    if (reduce.matches) return;
+    if (rect.top >= -50) {
+      const t = clamp(scrollY / hero.offsetHeight);
+      hero.style.setProperty('--zoom', (1 + t * .03).toFixed(4));
+      hero.style.setProperty('--drift', (t * 5).toFixed(2) + '%');
+    }
+    if (rect.bottom > 0 && rect.top < innerHeight) {
+      const t = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
+      method.style.setProperty('--light', (t * 100).toFixed(2) + '%');
+      if (!mobile.matches && !byHand) {
+        const distances = steps.map(step => {
+          const box = step.getBoundingClientRect();
+          return Math.abs(box.top + box.height / 2 - innerHeight * .53);
+        });
+        stage(distances.indexOf(Math.min(...distances)));
+      }
+    }
+  }
+  function schedule() {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }
+  let observer;
+  function motion() {
+    observer?.disconnect();
+    root.classList.toggle('motion-ready', !reduce.matches);
+    if (!reduce.matches && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      });
+      list('[data-reveal]:not(.is-in)').forEach(el => observer.observe(el));
+    }
+    update();
+  }
+  reduce.addEventListener('change', motion);
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', schedule);
+  document.fonts.ready.then(schedule);
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
+  motion();
 })();

@@ -178,3 +178,40 @@
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
   motion();
 })();
+
+
+/* Capa editorial + ancora de rolagem dos procedimentos no celular. */
+(() => {
+  const items = [...document.querySelectorAll('.proc-item')];
+  const mobile = matchMedia('(max-width:960px)');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+  let timer = 0;
+  items.forEach((item, i) => {
+    const media = item.querySelector('.proc-panel__mobile-media');
+    const name = item.querySelector('.proc-trigger__name')?.textContent.trim() || '';
+    const tag = item.querySelector('.proc-trigger__tag')?.textContent.trim() || '';
+    if (media && name && !media.querySelector('.proc-cover')) {
+      const cover = document.createElement('figcaption');
+      cover.className = 'proc-cover';
+      cover.setAttribute('aria-hidden', 'true');
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'proc-cover__eyebrow';
+      eyebrow.textContent = String(i + 1).padStart(2, '0') + (tag ? ' \u00b7 ' + tag : '');
+      const title = document.createElement('span');
+      title.className = 'proc-cover__title';
+      title.textContent = name;
+      const note = document.createElement('span');
+      note.className = 'proc-cover__note';
+      note.textContent = 'Imagem conceitual';
+      cover.append(eyebrow, title, note);
+      media.append(cover);
+    }
+    item.querySelector('.proc-trigger')?.addEventListener('click', () => {
+      if (!mobile.matches) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        item.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      }, 480);
+    });
+  });
+})();

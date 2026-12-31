@@ -1293,3 +1293,12 @@ section[id], footer[id] { scroll-margin-top: calc(var(--preview-h) + 70px); }
   .proc-item.is-active .proc-cover{animation:settle .5s var(--ease-expo);}
   @keyframes procPosterIn{from{transform:scale(1.045);}to{transform:scale(1);}}
 }
+
+@media(max-width:960px){
+  .proc-item.is-active .proc-panel__inner{padding:0;}
+  .proc-panel__mobile-media .doppelrand__bar{display:none;}
+  .proc-panel__mobile-media .doppelrand__viewport,.proc-panel__mobile-media img{border-radius:0;}
+  .proc-panel__mobile-media::after{inset:28% 0 0;background:linear-gradient(180deg,transparent,rgba(38,26,20,.42) 52%,rgba(38,26,20,.88));}
+  .proc-cover{right:22px;text-shadow:0 1px 18px rgba(38,26,20,.45);}
+  .proc-cover__title{font-size:clamp(1.85rem,8vw,2.35rem);overflow-wrap:normal;hyphens:none;}
+}

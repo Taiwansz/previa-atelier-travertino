@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <!-- Critical base tokens & reduced-motion guard for zero-FOUC first paint -->
   <style>
@@ -54,22 +54,10 @@
   <link rel="stylesheet" href="css/styles.css">
 
   <script>
-    (function () {
-      var root = document.documentElement;
-      if (/[?&]revisao(?:=|&|$)/i.test(location.search)) {
-        root.classList.add('is-revisao');
-      }
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) {
-        root.classList.add('motion-ready');
-      }
-    })();
+    if (new URLSearchParams(location.search).has('revisao')) {
+      document.documentElement.classList.add('review', 'is-revisao');
+    }
   </script>
-
-  <!-- Progressive enhancement: GSAP 3 + ScrollTrigger + Lenis (fallback nativo completo em js/main.js) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -78,23 +66,12 @@
   <!-- Barra obrigatória de prévia conceitual (não oficial) -->
   <aside id="preview-bar" class="preview-bar" aria-label="Aviso de prévia conceitual">
     <div class="preview-bar__inner">
-      <p class="preview-bar__text">
-        <strong>Prévia conceitual</strong> — não é o site oficial de Gih Alves Estética.
-      </p>
-      <div class="preview-bar__actions">
-        <button type="button" id="toggle-revisao" class="preview-bar__btn" aria-pressed="false">
-          Ver slots (11)
-        </button>
-        <button type="button" id="dismiss-preview" class="preview-bar__close" aria-label="Ocultar barra de prévia">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
+      <p class="preview-bar__text"><strong>Prévia conceitual</strong> · Site não oficial</p>
+      <button type="button" id="toggle-revisao" class="preview-bar__btn" aria-pressed="true">Ocultar slots</button>
     </div>
   </aside>
 
-  <!-- Header flutuante Liquid Glass com polaridade dinâmica via elementsFromPoint() -->
+  <!-- Header flutuante Liquid Glass com polaridade dinâmica -->
   <header class="site-header" data-hdr data-polarity="light">
     <div class="site-header__pill">
       <!-- SLOT SUBSTITUIVEL [logo-oficial]: substituir pela versão vetorial oficial da marca Gih Alves -->
@@ -106,18 +83,18 @@
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="#metodo" class="site-nav__link">Método</a>
         <a href="#procedimentos" class="site-nav__link">Procedimentos</a>
-        <a href="#avaliacao" class="site-nav__link">Avaliação</a>
+        <a href="#avaliacao" class="site-nav__link">Avaliações</a>
         <a href="#clinica" class="site-nav__link">Clínica</a>
       </nav>
 
       <div class="site-header__right">
         <a
-          class="cta-btn cta-btn--compact"
+          id="mobile-sticky-cta" class="cta-btn cta-btn--compact"
           href="https://wa.me/5519989130930?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20para%20agendar%20uma%20avalia%C3%A7%C3%A3o%20na%20Gih%20Alves%20Est%C3%A9tica."
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span class="cta-btn__label">Agendar</span>
+          <span class="cta-btn__label">WhatsApp</span>
           <span class="cta-btn__orb" aria-hidden="true">
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
               <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -125,6 +102,7 @@
           </span>
         </a>
 
+        <a class="quick-link" href="#procedimentos">Procedimentos</a>
         <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Abrir menu">
           <span class="menu-toggle__line"></span>
           <span class="menu-toggle__line"></span>
@@ -135,9 +113,9 @@
     <div id="mobile-drawer" class="mobile-drawer" hidden>
       <nav class="mobile-drawer__nav" aria-label="Menu mobile">
         <a href="#metodo" class="mobile-drawer__link">Método Renove-se</a>
-        <a href="#procedimentos" class="mobile-drawer__link">Os 7 Procedimentos</a>
+        <a href="#procedimentos" class="mobile-drawer__link">Procedimentos</a>
         <a href="#avaliacao" class="mobile-drawer__link">Avaliações no Google</a>
-        <a href="#clinica" class="mobile-drawer__link">Endereço e Horários</a>
+        <a href="#clinica" class="mobile-drawer__link">Endereço e horários</a>
       </nav>
       <div class="mobile-drawer__meta">
         <span>Vila Sfeir · Indaiatuba/SP</span>
@@ -185,27 +163,19 @@
         </picture>
       </figure>
 
-      <!-- Véu atmosférico creme para leitura AAA no mobile sem tocar no rosto -->
+      <!-- Transição entre retrato e superfície de leitura -->
       <div class="hero__scrim" aria-hidden="true"></div>
+      <span class="hero__credit">Imagem conceitual</span>
 
       <!-- L1 + L3: Tipografia pôster + micro-HUD + CTA acima da dobra em 390x844 -->
       <div class="hero__stage container">
         <div class="hero__content">
-          <p class="eyebrow hero__eyebrow">Indaiatuba, SP · Vila Sfeir</p>
-
+          <p class="hero__eyebrow">Indaiatuba, SP <span>· Vila Sfeir</span></p>
           <h1 class="hero__poster">
-            <span class="hero__brand-word">GIH ALVES</span>
-            <span class="hero__italic-word">pele</span>
+            <span class="hero__brand-word">Gih <em class="hero__italic-word">Alves</em></span>
+            <span class="hero__subtitle">Estética avançada e laser</span>
           </h1>
-
-          <div class="hero__rule" aria-hidden="true"></div>
-
-          <p class="hero__subtitle">
-            Gerenciamento da Pele · Método Renove-se
-          </p>
-          <p class="hero__pillars">
-            Prevenir · Tratar · Rejuvenescer
-          </p>
+          <p class="hero__lead">Para quem busca cuidados com a pele ou depilação a laser.</p>
 
           <div class="hero__actions" id="hero-cta-sentinel">
             <a
@@ -215,7 +185,7 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span class="cta-btn__label">Agendar avaliação pelo WhatsApp</span>
+              <span class="cta-btn__label">Agendar pelo WhatsApp</span>
               <span class="cta-btn__orb" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 14 14" fill="none">
                   <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -224,7 +194,7 @@
             </a>
 
             <a class="hero__secondary-link" href="#procedimentos">
-              <span>Ver os 7 procedimentos</span>
+              <span>Ver procedimentos</span>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path d="M7 2.5V11.5M7 11.5L3.5 8M7 11.5L10.5 8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -253,26 +223,17 @@
     <section id="metodo" class="section-dark method-section" data-theme="dark">
       <div class="container">
         <div class="method-header" data-reveal>
-          <p class="eyebrow eyebrow--gold">Método Renove-se</p>
-          <h2 class="display-title display-title--light">
-            Um plano de pele pensado para o seu momento.
-          </h2>
-          <p class="method-lead">
-            Gerenciamento da pele estruturado em três pilares que orientam o cuidado presencial na clínica, do acompanhamento contínuo às tecnologias estéticas.
-          </p>
+          <p class="eyebrow eyebrow--gold">Gerenciamento da pele</p>
+          <h2 class="display-title display-title--light">Método <em>Renove-se</em></h2>
+          <p class="method-lead">O cuidado começa com uma avaliação individual da sua pele.</p>
         </div>
 
-        <svg class="hairline-svg hairline-svg--gold" viewBox="0 0 1200 2" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="0" y1="1" x2="1200" y2="1" stroke="currentColor" stroke-width="1" pathLength="1"/>
-        </svg>
-
         <div class="method-grid">
-          <div class="method-steps" role="tablist" aria-label="Pilares do Método Renove-se">
+          <div class="method-steps" role="group" aria-label="Pilares do Método Renove-se">
             <button
               type="button"
               class="step-btn is-active"
-              role="tab"
-              aria-selected="true"
+              aria-pressed="true"
               data-method-step="0"
               data-step-label="Etapa 01 / 03 — Prevenir"
             >
@@ -280,7 +241,7 @@
               <span class="step-btn__body">
                 <span class="step-btn__title">Prevenir</span>
                 <span class="step-btn__desc">
-                  Avaliação individual e acompanhamento periódico para cuidar da saúde, da barreira e da vitalidade da pele ao longo do tempo.
+                  Avaliação e acompanhamento periódico da pele.
                 </span>
               </span>
             </button>
@@ -288,8 +249,7 @@
             <button
               type="button"
               class="step-btn"
-              role="tab"
-              aria-selected="false"
+              aria-pressed="false"
               data-method-step="1"
               data-step-label="Etapa 02 / 03 — Tratar"
             >
@@ -297,7 +257,7 @@
               <span class="step-btn__body">
                 <span class="step-btn__title">Tratar</span>
                 <span class="step-btn__desc">
-                  Definição criteriosa entre laser, peelings e protocolos específicos conforme as características e necessidades de cada pele.
+                  Laser e peelings, conforme a avaliação presencial.
                 </span>
               </span>
             </button>
@@ -305,8 +265,7 @@
             <button
               type="button"
               class="step-btn"
-              role="tab"
-              aria-selected="false"
+              aria-pressed="false"
               data-method-step="2"
               data-step-label="Etapa 03 / 03 — Rejuvenescer"
             >
@@ -314,7 +273,7 @@
               <span class="step-btn__body">
                 <span class="step-btn__title">Rejuvenescer</span>
                 <span class="step-btn__desc">
-                  Integração planejada de bioestimuladores de colágeno, toxina botulínica e Skinbooster respeitando a expressão de cada pessoa.
+                  Bioestimuladores de colágeno, toxina botulínica e Skinbooster.
                 </span>
               </span>
             </button>
@@ -326,7 +285,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span class="cta-btn__label">Conversar sobre o Método Renove-se</span>
+                <span class="cta-btn__label">Falar sobre o método no WhatsApp</span>
                 <span class="cta-btn__orb cta-btn__orb--dark" aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                     <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -340,7 +299,7 @@
             <!-- SLOT SUBSTITUIVEL [metodo-detalhe]: detalhe editorial do Método Renove-se (9:16) -->
             <figure class="doppelrand doppelrand--dark" data-slot="04 · metodo-detalhe.webp">
               <div class="doppelrand__viewport doppelrand__viewport--portrait">
-                <picture>
+                <picture class="is-active" data-slot-name="04 · metodo-detalhe.webp">
                   <source media="(max-width: 760px)" srcset="assets/images/metodo-detalhe-sm.webp" type="image/webp">
                   <img
                     src="assets/images/metodo-detalhe.webp"
@@ -350,6 +309,14 @@
                     loading="lazy"
                     decoding="async"
                   >
+                </picture>
+                <picture aria-hidden="true" data-slot-name="07 · proc-peelings.webp">
+                  <source media="(max-width: 760px)" srcset="assets/images/proc-peelings-sm.webp">
+                  <img src="assets/images/proc-peelings.webp" alt="Conta-gotas em luz natural (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
+                </picture>
+                <picture aria-hidden="true" data-slot-name="10 · proc-skinbooster.webp">
+                  <source media="(max-width: 760px)" srcset="assets/images/proc-skinbooster-sm.webp">
+                  <img src="assets/images/proc-skinbooster.webp" alt="Detalhe de pele (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
               </div>
               <figcaption class="doppelrand__bar doppelrand__bar--dark">
@@ -370,10 +337,10 @@
         <div class="section-head" data-reveal>
           <div>
             <p class="eyebrow">Procedimentos</p>
-            <h2 class="display-title">Cuidados anunciados pela clínica</h2>
+            <h2 class="display-title">Escolha o seu <em>cuidado</em></h2>
           </div>
           <p class="section-head__note">
-            Indicações, frequência e combinações são definidas exclusivamente após avaliação presencial individualizada.
+            Conheça os procedimentos. A indicação de cada um depende da avaliação presencial.
           </p>
         </div>
 
@@ -385,6 +352,7 @@
             <article class="proc-item is-active" data-proc-index="0">
               <button type="button" class="proc-trigger" aria-expanded="true" aria-controls="proc-panel-0">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-gerenciamento-sm.webp"><img src="assets/images/proc-gerenciamento.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">01</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Gerenciamento da Pele e Rejuvenescimento</span>
@@ -397,7 +365,7 @@
                     <div class="doppelrand__viewport doppelrand__viewport--compact">
                       <picture>
                         <source media="(max-width: 760px)" srcset="assets/images/proc-gerenciamento-sm.webp" type="image/webp">
-                        <img src="assets/images/proc-gerenciamento.webp" alt="Cuidado facial delicado representando Gerenciamento da Pele e Rejuvenescimento (imagem conceitual)" width="900" height="1600" loading="eager" decoding="async">
+                        <img src="assets/images/proc-gerenciamento.webp" alt="Cuidado facial delicado representando Gerenciamento da Pele e Rejuvenescimento (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                       </picture>
                     </div>
                   </figure>
@@ -416,6 +384,7 @@
             <article class="proc-item" data-proc-index="1">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-1">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-laser-sm.webp"><img src="assets/images/proc-laser.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">02</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Laser e Remoção de Tatuagem</span>
@@ -447,6 +416,7 @@
             <article class="proc-item" data-proc-index="2">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-2">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-depilacao-sm.webp"><img src="assets/images/proc-depilacao.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">03</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Depilação a Laser</span>
@@ -478,6 +448,7 @@
             <article class="proc-item" data-proc-index="3">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-3">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-peelings-sm.webp"><img src="assets/images/proc-peelings.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">04</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Peelings</span>
@@ -509,6 +480,7 @@
             <article class="proc-item" data-proc-index="4">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-4">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-bioestimuladores-sm.webp"><img src="assets/images/proc-bioestimuladores.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">05</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Bioestimuladores de Colágeno</span>
@@ -540,6 +512,7 @@
             <article class="proc-item" data-proc-index="5">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-5">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-toxina-sm.webp"><img src="assets/images/proc-toxina.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">06</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Toxina Botulínica (Botox)</span>
@@ -571,6 +544,7 @@
             <article class="proc-item" data-proc-index="6">
               <button type="button" class="proc-trigger" aria-expanded="false" aria-controls="proc-panel-6">
                 <span class="proc-trigger__left">
+                  <picture class="proc-thumb"><source media="(max-width: 760px)" srcset="assets/images/proc-skinbooster-sm.webp"><img src="assets/images/proc-skinbooster.webp" alt="" loading="lazy" width="56" height="56"></picture>
                   <span class="proc-trigger__index mono-num">07</span>
                   <span class="proc-trigger__dot" aria-hidden="true"></span>
                   <span class="proc-trigger__name">Skinbooster</span>
@@ -605,31 +579,31 @@
               <div class="doppelrand__viewport doppelrand__viewport--portrait proc-stage__stack">
                 <picture class="proc-stage__layer is-active" data-stage-index="0" data-slot-name="05 · proc-gerenciamento.webp" data-label="01 / 07 — Gerenciamento da Pele e Rejuvenescimento">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-gerenciamento-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-gerenciamento.webp" alt="Cuidado facial delicado representando Gerenciamento da Pele e Rejuvenescimento (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-gerenciamento.webp" alt="Cuidado facial delicado representando Gerenciamento da Pele e Rejuvenescimento (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="1" data-slot-name="06 · proc-laser.webp" data-label="02 / 07 — Laser e Remoção de Tatuagem">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-laser-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-laser.webp" alt="Ponteira estética a laser em luz dourada suave (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-laser.webp" alt="Ponteira estética a laser em luz dourada suave (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="2" data-slot-name="11 · proc-depilacao.webp" data-label="03 / 07 — Depilação a Laser">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-depilacao-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-depilacao.webp" alt="Composição editorial em luz natural representando Depilação a Laser (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-depilacao.webp" alt="Composição editorial em luz natural representando Depilação a Laser (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="3" data-slot-name="07 · proc-peelings.webp" data-label="04 / 07 — Peelings">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-peelings-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-peelings.webp" alt="Conta-gotas dourado sobre travertino representando Peelings estéticos (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-peelings.webp" alt="Conta-gotas dourado sobre travertino representando Peelings estéticos (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="4" data-slot-name="08 · proc-bioestimuladores.webp" data-label="05 / 07 — Bioestimuladores de Colágeno">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-bioestimuladores-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-bioestimuladores.webp" alt="Frasco minimalista com tampa dourada representando Bioestimuladores de Colágeno (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-bioestimuladores.webp" alt="Frasco minimalista com tampa dourada representando Bioestimuladores de Colágeno (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="5" data-slot-name="09 · proc-toxina.webp" data-label="06 / 07 — Toxina Botulínica (Botox)">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-toxina-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-toxina.webp" alt="Frasco e seringa tampada sobre bandeja de mármore representando Toxina Botulínica (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-toxina.webp" alt="Frasco e seringa tampada sobre bandeja de mármore representando Toxina Botulínica (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
                 <picture class="proc-stage__layer" data-stage-index="6" data-slot-name="10 · proc-skinbooster.webp" data-label="07 / 07 — Skinbooster">
                   <source media="(max-width: 760px)" srcset="assets/images/proc-skinbooster-sm.webp" type="image/webp">
-                  <img src="assets/images/proc-skinbooster.webp" alt="Detalhe macro de pele hidratada em luz suave representando Skinbooster (imagem conceitual)" width="900" height="1600" decoding="async">
+                  <img src="assets/images/proc-skinbooster.webp" alt="Detalhe macro de pele hidratada em luz suave representando Skinbooster (imagem conceitual)" width="900" height="1600" loading="lazy" decoding="async">
                 </picture>
               </div>
               <figcaption class="doppelrand__bar">
@@ -670,7 +644,7 @@
               <span class="mono-num">867</span> avaliações registradas no Google.
             </h2>
             <p class="rating-card__text">
-              Os relatos e comentários ficam disponíveis publicamente no perfil da clínica no Google Maps para consulta direta antes do seu agendamento.
+              Consulte as avaliações diretamente no perfil da clínica.
             </p>
             <div class="rating-card__actions">
               <a
@@ -727,9 +701,9 @@
 
           <div class="clinic-info" data-reveal>
             <p class="eyebrow">A Clínica</p>
-            <h2 class="display-title">Atendimento presencial em Indaiatuba</h2>
+            <h2 class="display-title">Na Vila Sfeir, <em>em Indaiatuba</em></h2>
             <p class="clinic-info__lead">
-              Localizada na Vila Sfeir, com horário estendido durante a semana e atendimento aos sábados mediante agendamento.
+              Atendimento presencial de segunda a sábado, com horário marcado.
             </p>
 
             <dl class="clinic-ledger">
@@ -816,10 +790,10 @@
         <div class="footer-brand">
           <img src="assets/icons/logo-gih-gold.svg" alt="Gih Alves Estética Avançada e Laser" width="240" height="42">
           <h2 class="footer-headline">
-            Comece pelo agendamento da sua avaliação.
+            Vamos conversar <em>sobre sua pele?</em>
           </h2>
           <p class="footer-sub">
-            Atendimento direto pelo WhatsApp para tirar dúvidas sobre horários e avaliação presencial na Vila Sfeir.
+            Tire suas dúvidas e agende uma avaliação pelo WhatsApp.
           </p>
         </div>
 
@@ -859,28 +833,5 @@
     </div>
   </footer>
 
-  <!-- Barra fixa mobile de WhatsApp: oculta durante o Hero; aparece somente após sair da dobra -->
-  <div id="mobile-sticky-cta" class="mobile-sticky" aria-hidden="true">
-    <div class="mobile-sticky__inner">
-      <div class="mobile-sticky__meta">
-        <span class="mobile-sticky__title">Gih Alves Estética</span>
-        <span class="mobile-sticky__sub">Vila Sfeir · Indaiatuba</span>
-      </div>
-      <a
-        class="cta-btn cta-btn--primary cta-btn--sticky"
-        href="https://wa.me/5519989130930?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20para%20agendar%20uma%20avalia%C3%A7%C3%A3o%20na%20Gih%20Alves%20Est%C3%A9tica."
-        target="_blank"
-        rel="noopener noreferrer"
-        tabindex="-1"
-      >
-        <span class="cta-btn__label">WhatsApp</span>
-        <span class="cta-btn__orb" aria-hidden="true">
-          <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-            <path d="M3 11L11 3M11 3H5M11 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-      </a>
-    </div>
-  </div>
 </body>
 </html>

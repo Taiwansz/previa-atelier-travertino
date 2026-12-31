@@ -32,5 +32,11 @@ Como as URLs `flow.google.com/asb/...` exigem sessao autenticada do Google (`HTT
 - **Conceito:** Direcao A — *Atelier Travertino & Luz*.
 - **Paleta:** Creme travertino (`#F7F2E8`), marfim (`#FDFBF7`), areia (`#EFE6D8`), espresso (`#261A14`), cacau (`#2B1E17`), marrom leitura (`#4A382E`), ouro escovado (`#9A742B`, somente display >= 24px e graficos), ouro profundo (`#805E1C`, AA normal sobre creme) e champanhe (`#D5B163` / `#C8A252`, AAA sobre espresso).
 - **Tipografia:** `Fraunces` (display + italico) + `Plus Jakarta Sans` (interface/leitura) + `JetBrains Mono` (`tabular-nums`), via Google Fonts com `display=swap`.
-- **Inspecao de Slots:** adicione `?revisao` a URL (ou clique em **Ver slots (11)** na barra superior) para destacar todos os slots substituiveis.
+- **Inspeção de slots:** abra `?revisao` para alternar as marcações com **Ocultar slots** e **Ver slots (11)**. A prévia normal mantém apenas o aviso.
 - **Restricoes respeitadas:** zero preco, zero depoimento inventado, zero antes/depois, zero promessa de resultado, zero identificacao da modelo como Gih Alves, nota 5,0/867 sempre acompanhada de `(Google, dez/2026)`, zero video e custo zero.
+
+## Checagem responsiva
+
+Com o pacote Playwright e Chromium instalados, sirva esta pasta localmente e rode
+`node scripts/check_responsive.cjs http://localhost:8000/` (ajuste a porta se necessário).
+O teste inspeciona os links sem abrir o WhatsApp. Verifica a primeira dobra, a área de toque do contato durante a rolagem, o menu, as etapas e o acordeão. Repete cenários com fontes externas bloqueadas e movimento reduzido.

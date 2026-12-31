@@ -312,6 +312,11 @@ def run_playwright_audit(port: int) -> dict[str, object]:
               const p1Hidden = document.getElementById('proc-panel-1').hidden;
               const p1Img = document.querySelector('#proc-panel-1 img');
               return {
+                contactAfterHero: Array.from(document.querySelectorAll('a[href^="https://wa.me/"]')).some(a => {
+                  const r = a.getBoundingClientRect();
+                  return /WhatsApp/i.test(a.textContent) && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight &&
+                    a.contains(document.elementFromPoint(r.left + r.width/2, r.top + r.height/2));
+                }),
                 stickyVisibleAfterHero: sticky.classList.contains('is-visible'),
                 stickyAriaHiddenAfterHero: sticky.getAttribute('aria-hidden'),
                 accordionClosedFirst: p0Hidden,
@@ -409,7 +414,7 @@ def main() -> int:
     assert d["ctaBottom"] <= 900, f"CTA desktop fora da dobra: {d['ctaBottom']}"
     assert m["ctaTop"] >= 0 and m["ctaBottom"] <= 844, f"CTA mobile fora da dobra 844px: top={m['ctaTop']} bottom={m['ctaBottom']}"
     assert m["stickyVisibleAtTop"] is False, "Sticky mobile NAO pode aparecer no Hero!"
-    assert m["stickyVisibleAfterHero"] is True, "Sticky mobile deve aparecer apos o Hero!"
+    assert m["contactAfterHero"] is True, "WhatsApp precisa estar visível e acessível após o Hero!"
     assert d["headerPolarityTop"] == "light" and d["polarityAtMetodo"] == "dark" and d["polarityAtProcedimentos"] == "light", (
         f"Polaridade dinamica do header falhou: top={d['headerPolarityTop']} metodo={d['polarityAtMetodo']} proc={d['polarityAtProcedimentos']}"
     )
